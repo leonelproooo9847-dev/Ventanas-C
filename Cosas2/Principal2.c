@@ -285,8 +285,6 @@ LRESULT CALLBACK Procedimientos(
                         Escala(ALTO_VNT, OP_ESCALAR | OP_RINT | OP_DPIY).RINT,
                     };
 
-                    
-
                     FillRect(
                         contexto, &area, ClorFnd
                     );
@@ -321,66 +319,212 @@ LRESULT CALLBACK Procedimientos(
                     }
                 */
 
-                { // NIVEL: Superior
-                    RECT area = {
-                        0, 0,
-                        Escala(LARGO_AREA_PANEL_SUP, OP_ESCALAR | OP_RINT | OP_DPIX).RINT,
-                        Escala(ALTO_AREA_PANEL_SUP, OP_ESCALAR | OP_RINT | OP_DPIY).RINT,
-                    };
+                LISTA_OBJ Lista = {0};
+                CREAR_PARAMS Parametros = {0};
+                Parametros.OBJETO_A_CREAR = OBJETO_PINCEL;
+                Parametros.Campo_Objetos.Pincel.COLOR_RVA = ColorRVA(0, 44, 12);
+                Parametros.Campo_Objetos.Pincel.TIPO = TIPO_PINCEL_SOLIDO;
 
-                    FillRect(
-                        contexto, &area, ClorPnlSup
+                RETCrear Ret = Crear(&Parametros);
+
+                if (Ret.RET_FUNCION != 0) {
+                    char texto[100] = {0};
+
+                    sprintf(texto, "Error Crear: %02x", Ret.RET_FUNCION);
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
                     );
-                    /*  Aquí estaría la barra superior para salir del juego,
-                        minimizarlo o ver su nombre o estado actual (si es que 
-                        le coloco un modo depurador al juego).
-                    */
+
+                    DestroyWindow(HandleVentana);
+                    return 0;
                 }
-                {
-                    CREAR_PARAMS params = {0};
-                    params.OBJETO_A_CREAR = OBJETO_PINCEL;
-                    params.Campo_Objetos.Pincel.COLOR_RVA = RVAColor(0, 0, 0);
-                    params.Campo_Objetos.Pincel.TIPO = TIPO_PINCEL_TRAMO_NULL;
-                    RETCrear retorno_1 = Crear(&params);
-                    if (retorno_1.RET_FUNCION != 0) {
-                        DestroyWindow(HandleVentana);
-                        return 0;
-                    }
-                    HBRUSH pincel_ = (HBRUSH)retorno_1.OBJETO;
-                    for (int i = 0; i < sizeof(CREAR_PARAMS); i++) {
-                        *(((U8*)(&params))+i) = 0;
-                    }
-                    params.OBJETO_A_CREAR = OBJETO_LAPIZ;
-                    params.Campo_Objetos.Lapiz.COLOR_RVA = RVAColor(20, 20, 20);
-                    params.Campo_Objetos.Lapiz.ESCALAR = Si;
-                    params.Campo_Objetos.Lapiz.GROSOR = 5;
-                    params.Campo_Objetos.Lapiz.TIPO = TIPO_LAPIZ_SOLIDO;
-                    retorno_1 = Crear(&params);
-                    if (retorno_1.RET_FUNCION != 0) {
-                        DestroyWindow(HandleVentana);
-                        return 0;
-                    }
-                    HPEN lapiz_ = (HPEN)retorno_1.OBJETO;
+                Lista.OBJETO = Ret.OBJETO;
+                Lista.TIPO = OBJETO_PINCEL;
+                Lista.ES_DEL_SISTEMA = No;
 
-                    HGDIOBJ PincelAnterior = SelectObject(contexto, (HBRUSH)pincel_);
-                    HGDIOBJ LapizAnterior = SelectObject(contexto, (HPEN)lapiz_);
+                ZeroMemory(&Parametros, sizeof(CREAR_PARAMS));
 
-                    int num = 3;
+                Parametros.OBJETO_A_CREAR = OBJETO_PINCEL;
+                Parametros.Campo_Objetos.Pincel.COLOR_RVA = NULL;
+                Parametros.Campo_Objetos.Pincel.TIPO = TIPO_PINCEL_TRAMO_NULL;
 
-                    RoundRect(
-                        contexto,
-                        2, 2,
-                        Escala(LARGO_VNT-num, OP_ESCALAR | OP_RINT | OP_DPIX).RINT,
-                        Escala(ALTO_VNT-num, OP_ESCALAR | OP_RINT | OP_DPIY).RINT,
-                        REDONDEADO,
-                        REDONDEADO
+                RETCrearExt RetExt = CrearExt(&Parametros, &Lista);
+
+                if (RetExt.RET_FUNCION_EXT != 0) {
+                    char texto[100] = {0};
+
+                    sprintf(texto, "Error CrearExt: %02x", RetExt.RET_FUNCION_EXT);
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
                     );
 
-                    SelectObject(contexto, (HBRUSH)PincelAnterior);
-                    SelectObject(contexto, (HPEN)LapizAnterior);
+                    DestroyWindow(HandleVentana);
+                    return 0;
+                }
+                if (RetExt.RET_Crear.RET_FUNCION != 0) {
+                    char texto[100] = {0};
 
-                    DeleteObject(pincel_);
-                    DeleteObject(lapiz_);
+                    sprintf(texto, "Error Crear 1: %02x", RetExt.RET_Crear.RET_FUNCION);
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
+                    );
+
+                    DestroyWindow(HandleVentana);
+                    return 0;
+                }
+
+                ZeroMemory(&Parametros, sizeof(CREAR_PARAMS));
+
+                Parametros.OBJETO_A_CREAR = OBJETO_LAPIZ;
+                Parametros.Campo_Objetos.Lapiz.COLOR_RVA = ColorRVA(5, 5, 5);
+                Parametros.Campo_Objetos.Lapiz.ESCALAR = Si;
+                Parametros.Campo_Objetos.Lapiz.GROSOR = 4;
+                Parametros.Campo_Objetos.Lapiz.TIPO = TIPO_LAPIZ_SOLIDO;
+
+                RetExt = CrearExt(&Parametros, &Lista);
+
+                if (RetExt.RET_FUNCION_EXT != 0) {
+                    char texto[100] = {0};
+
+                    sprintf(texto, "Error CrearExt 1: %02x", RetExt.RET_FUNCION_EXT);
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
+                    );
+
+                    DestroyWindow(HandleVentana);
+                    return 0;
+                }
+                if (RetExt.RET_Crear.RET_FUNCION != 0) {
+                    char texto[100] = {0};
+
+                    sprintf(texto, "Error Crear 2: %02x", RetExt.RET_Crear.RET_FUNCION);
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
+                    );
+
+                    DestroyWindow(HandleVentana);
+                    return 0;
+                }
+
+                {
+                    RECT Area = {
+                        0, 0,
+                        Escala(LARGO_VNT, OP_ESCALAR | OP_DPIX | OP_RINT).RINT,
+                        Escala(32, OP_ESCALAR | OP_DPIY | OP_RINT).RINT
+                    };
+                    FillRect(contexto, &Area, (HBRUSH)Lista.OBJETO);
+                }
+
+                OBJETOS_CTX Objetos_de_contexto = {0};
+                {
+                    mOBJETOS objs = {0};
+                    objs.LAPIZ  = LeerListaObjetos(&Lista, 2).Lista.OBJETO;
+                    objs.PINCEL = LeerListaObjetos(&Lista, 1).Lista.OBJETO;
+                    RETSelecRest RetSelec = Seleccionar(
+                        (MANEJADOR)contexto,
+                        objs,
+                        &Objetos_de_contexto
+                    );
+
+                    if (RetSelec.RET_FUNCION != 0) {
+                        char texto[100] = {0};
+
+                        sprintf(
+                            texto, 
+                            "Error Seleccionar: %02x\nPincel: %02x\nLapiz: %02x", 
+                            RetSelec.RET_FUNCION,
+                            RetSelec.Campo_fallo_de_seleccion.PINCEL,
+                            RetSelec.Campo_fallo_de_seleccion.LAPIZ
+                        );
+
+                        MessageBoxA(
+                            NULL,
+                            texto,
+                            "ERROR",
+                            MB_OK | MB_ICONERROR                        
+                        );
+
+                        DestroyWindow(HandleVentana);
+                        return 0;
+                    }
+                }
+
+                RoundRect(
+                    contexto,
+                    Escala(0+1, OP_ESCALAR | OP_DPIX | OP_RINT).RINT,
+                    Escala(0+1, OP_ESCALAR | OP_DPIY | OP_RINT).RINT,
+                    Escala(LARGO_VNT-2, OP_ESCALAR | OP_DPIX | OP_RINT).RINT, 
+                    Escala(ALTO_VNT-2, OP_ESCALAR | OP_DPIY | OP_RINT).RINT,
+                    Escala(REDONDEADO, OP_ESCALAR | OP_DPIX | OP_RINT).RINT,
+                    Escala(REDONDEADO, OP_ESCALAR | OP_DPIY | OP_RINT).RINT
+                );
+
+                {
+                    RETSelecRest RetRest = Restaurar(contexto, &Objetos_de_contexto);
+
+                    if (RetRest.RET_FUNCION != 0) {
+                        char texto[100] = {0};
+
+                        sprintf(
+                            texto, 
+                            "Error Seleccionar: %02x\nPincel: %02x\nLapiz: %02x", 
+                            RetRest.RET_FUNCION,
+                            RetRest.Campo_fallo_de_seleccion.PINCEL,
+                            RetRest.Campo_fallo_de_seleccion.LAPIZ
+                        );
+
+                        MessageBoxA(
+                            NULL,
+                            texto,
+                            "ERROR",
+                            MB_OK | MB_ICONERROR                        
+                        );
+
+                        DestroyWindow(HandleVentana);
+                        return 0;
+                    }
+                }
+
+                U8 RetBorrar = BorrarLista(&Lista);
+
+                if (RetBorrar != 0) {
+                    char texto[100] = {0};
+
+                    sprintf(
+                        texto, 
+                        "Error BorrarLista: %02x",
+                        RetBorrar
+                    );
+
+                    MessageBoxA(
+                        NULL,
+                        texto,
+                        "ERROR",
+                        MB_OK | MB_ICONERROR                        
+                    );
+
+                    DestroyWindow(HandleVentana);
+                    return 0;
                 }
 
                 // NIVEL: ExtraSuperior si algún día haga un cursor personalizado.
