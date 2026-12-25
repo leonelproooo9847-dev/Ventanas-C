@@ -3,17 +3,19 @@
     #include "../Win/DefGeneral.h"
     #include "Manejadores.h"
 
-    #define RVAColor(Rojo, Verde, Azul) (U8[3]){(U8)Rojo, (U8)Verde, (U8)Azul}
+    #define ColorRVA(Rojo, Verde, Azul) (U8[3]){(U8)Rojo, (U8)Verde, (U8)Azul}
 
     typedef enum {
-        Crear_Error__Puntero_Estructura__NULL = 0x01,
+        Crear_Error__Puntero_Estructura__NULL = 1,
         Crear_Error__Objeto_Invalido,
 
         Crear_Error__Pincel_TIPO_Invalido,
+        Crear_Error__Pincel_Color__NULL,
         Crear_Error__Pincel_CreateSolidBrush,
         Crear_Error__Pincel_CreateHatchBrush,
 
         Crear_Error__Lapiz_TIPO_Invalido,
+        Crear_Error__Lapiz_Color__NULL,
         Crear_Error__Lapiz_GROSOR_Negativo,
         Crear_Error__Lapiz_CreatePen,
 
@@ -33,8 +35,43 @@
         Crear_Error__Parametro_Region_MODO_Invalido,
         Crear_Error__Parametro_Region_PUNTOS_Invalido,
         Crear_Error__Parametro_Region_CANTIDAD_DE_PUNTOS_Menor_De_3,
-        Crear_Error__Region_CrearRegion
-    } CrearError;
+        Crear_Error__Region_CrearRegion,
+
+
+        CrearExt_Error__LISTA_DE_OBJETOS__NULL = 1,
+        CrearExt_Error__Heap_Invalido,
+        CrearExt_Error__Heap__NULL,
+        CrearExt_Error__Funcion_Crear_Error,
+
+
+        LeerListaObjetos_Error__LISTA_DE_OBJETOS__NULL = 1,
+        LeerListaObjetos_ErrorNOFATAL__Fuera_De_Indice,
+
+
+        BorrarLista_Error__LISTA_DE_OBJETOS__NULL = 1,
+        BorrarLista_Error__Heap_Invalido,
+        BorrarLista_Error__DeleteObject__Borrado_Interrumpido,
+        BorrarLista_Error__HeapFree__Borrado_Interrumpido,
+
+
+        Seleccionar_Error__OBJETOS_DE_CONTEXTO__NULL = 1,
+        Seleccionar_Error__SelectObject__Objeto_No_Seleccionado,
+
+
+        Restaurar_Error__OBJETOS_DE_CONTEXTO__NULL = 1,
+        Restaurar_Error__SelectObject__No_Restaurado
+    } GraficoAPIError;
+
+    typedef struct {
+        MANEJADOR PINCEL;
+        Bool_t PINCEL_CARGADO;
+        MANEJADOR LAPIZ;
+        Bool_t LAPIZ_CARGADO;
+        MANEJADOR FUENTE;
+        Bool_t FUENTE_CARGADO;
+        MANEJADOR IMAGEN;
+        Bool_t IMAGEN_CARGADO;
+    } OBJETOS_CTX;
 
     #define OBJETO_PINCEL   0x01
         #define TIPO_PINCEL_SOLIDO        0x01
@@ -129,11 +166,13 @@
         #define MODO_REGION_ALTERNADO    0x00
         #define MODO_REGION_GIRO         0x01
 
-    typedef struct {
-        U8 RET_FUNCION;
-        MANEJADOR OBJETO;
-    } RETCrear;
 
+    typedef struct {
+        MANEJADOR OBJETO;
+        void *Siguiente;
+        U8 TIPO;
+        Bool_t ES_DEL_SISTEMA;
+    } LISTA_OBJ;
     typedef struct {
         U8 TIPO;
         U8 *COLOR_RVA;
@@ -188,8 +227,65 @@
         } Campo_Objetos;      
     } CREAR_PARAMS;
 
+
+    typedef struct {
+        U8 RET_FUNCION;
+        MANEJADOR OBJETO;
+    } RETCrear;
+    typedef struct {
+        RETCrear RET_Crear;
+        U8 RET_FUNCION_EXT;
+    } RETCrearExt;
+    typedef struct {
+        U8 RET_FUNCION;
+        LISTA_OBJ Lista;
+        size_t INDICE_ACTUAL;
+    } RETLeerLista;
+    typedef struct {
+        U8 RET_FUNCION;
+        struct {
+            Bool_t PINCEL;
+            Bool_t LAPIZ;
+            Bool_t FUENTE;
+            Bool_t IMAGEN;
+        } Campo_fallo_de_seleccion;
+    } RETSelecRest;
+
+    typedef struct {
+        MANEJADOR PINCEL;
+        MANEJADOR LAPIZ; 
+        MANEJADOR FUENTE;
+        MANEJADOR IMAGEN;
+    } mOBJETOS;
+
+
     RETCrear Crear(
         CREAR_PARAMS *PARAMETROS
+    );
+
+    RETCrearExt CrearExt(
+        CREAR_PARAMS *PARAMETROS,
+        LISTA_OBJ *LISTA_DE_OBJETOS
+    );
+
+    RETLeerLista LeerListaObjetos(
+        LISTA_OBJ *LISTA_DE_OBJETOS,
+        size_t INDICE
+    );
+
+    U8 BorrarLista(
+        LISTA_OBJ *LISTA_DE_OBJETOS
+    );
+
+    RETSelecRest Seleccionar(
+        MANEJADOR CONTEXTO,
+        mOBJETOS MANEJADORES_DE_OBJETOS,
+        OBJETOS_CTX *OBJETOS_DE_CONTEXTO
+    );
+
+    RETSelecRest Restaurar(
+        MANEJADOR CONTEXTO,
+        OBJETOS_CTX *OBJETOS_DE_CONTEXTO
     );
 
 #endif
