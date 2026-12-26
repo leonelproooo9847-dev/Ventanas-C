@@ -522,7 +522,15 @@ LRESULT CALLBACK Procedimientos(
             CURSOR_POS posicion = retorno.Campo_info.Ventana;
 
             if (posicion.POS_Y < ALTO_AREA_PANEL_SUP) {
-                retorno = Cursor(OPCursor_CAMBIAR_CURSOR, NULL, Cursor_MOVER);
+                // Mejorar la posicion del mouse.
+                if (posicion.POS_X > BOTON_MINIMIZAR_X && posicion.POS_X <= LARGO_AREA_PANEL_SUP-5) {
+                    retorno = Cursor(OPCursor_CAMBIAR_CURSOR, NULL, Cursor_MANO);    
+                } else if (posicion.POS_X <= BOTON_MINIMIZAR_X) {
+                    retorno = Cursor(OPCursor_CAMBIAR_CURSOR, NULL, Cursor_MOVER);
+                } else {
+                    retorno = Cursor(OPCursor_CAMBIAR_CURSOR, NULL, Cursor_NORMAL);
+                }
+
                 if (retorno.RETORNO_FUNCION.RET_FUNCION != 0) {
                     return FALSE;
                 }
