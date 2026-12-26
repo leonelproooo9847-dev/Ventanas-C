@@ -398,13 +398,6 @@ LRESULT CALLBACK Procedimientos(
                         params.Campo_Objetos.Pincel.TIPO = TIPO_PINCEL_TRAMO_NULL;
                         Ret = CrearExt(&params, &Lista_1);
                         if (Ret.RET_FUNCION_EXT != 0) {
-                            if (
-                                Ret.RET_FUNCION_EXT == CrearExt_Error__Heap__NULL ||
-                                Ret.RET_FUNCION_EXT == CrearExt_Error__Heap_Invalido
-                            ) {
-                                DeleteObject((HGDIOBJ)Ret.RET_Crear.OBJETO);
-                            }
-                            
                             EndPaint(HandleVentana, &pintura);
                             DestroyWindow(HandleVentana);
                             return 0;
@@ -426,7 +419,7 @@ LRESULT CALLBACK Procedimientos(
                         mOBJETOS Manejadores_de_objetos = {0};
                         RETSelecRest Ret = {0};
                         { // Lineas:
-                            Manejadores_de_objetos.PINCEL = LeerListaObjetos(Lista_1, 1).Lista.OBJETO;
+                            Manejadores_de_objetos.LAPIZ = LeerListaObjetos(Lista_1, 1).Lista.OBJETO;
                             Ret = Seleccionar(
                                 (MANEJADOR)contexto,
                                 Manejadores_de_objetos,
