@@ -265,7 +265,7 @@
 
     RETCrearExt CrearExt(
         CREAR_PARAMS *PARAMETROS,
-        LISTA_OBJ *LISTA_DE_OBJETOS
+        LISTA_OBJ **LISTA_DE_OBJETOS
     );
 
     RETLeerLista LeerListaObjetos(
@@ -274,7 +274,7 @@
     );
 
     U8 BorrarLista(
-        LISTA_OBJ *LISTA_DE_OBJETOS
+        LISTA_OBJ **LISTA_DE_OBJETOS
     );
 
     RETSelecRest Seleccionar(
