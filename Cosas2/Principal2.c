@@ -9,6 +9,16 @@
 #define ALTO_VNT  620
 #define LARGO_VNT 820
 
+COORD_INT const Punto1VNT = {
+    .X = 2,
+    .Y = 2
+};
+COORD_INT const Punto2VNT = {
+    .X = 818,
+    .Y = 618
+};
+
+
 #define ALTO_AREA_PANEL_SUP  45
 #define LARGO_AREA_PANEL_SUP (LARGO_VNT)
 
