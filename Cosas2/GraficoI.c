@@ -439,16 +439,16 @@ RETCrear Crear(
 
 RETCrearExt CrearExt(
     CREAR_PARAMS *PARAMETROS,
-    LISTA_OBJ *LISTA_DE_OBJETOS
+    LISTA_OBJ **LISTA_DE_OBJETOS
 ) { 
     RETCrearExt Err = {0}; 
+
+    Bool_t es_sistema = No;
 
     if (LISTA_DE_OBJETOS == NULL) {
         Err.RET_FUNCION_EXT = CrearExt_Error__LISTA_DE_OBJETOS__NULL;
         return Err;
     }
-
-    Bool_t es_sistema = No;
 
     {
         RETCrear Err_ = Crear(PARAMETROS);
@@ -466,46 +466,52 @@ RETCrearExt CrearExt(
             }
         }
         HANDLE HeapProceso = GetProcessHeap();
-        LISTA_OBJ *lo_p = LISTA_DE_OBJETOS;
-        if (lo_p->OBJETO != NULL) {
-            while (1) {
-                if (lo_p->Siguiente != NULL) {
-                    lo_p = (LISTA_OBJ*)lo_p->Siguiente;
-                } else {
-                    break;
-                }
-            }
-            if (HeapProceso == NULL) {
-                Err.RET_FUNCION_EXT = CrearExt_Error__Heap_Invalido;
-                return Err;
-            }
 
-            LISTA_OBJ *lo = (LISTA_OBJ*)HeapAlloc(HeapProceso, 0, sizeof(LISTA_OBJ));
+        if (HeapProceso == NULL) {
+            Err.RET_FUNCION_EXT = CrearExt_Error__Heap_Invalido;
+            goto salir;
+        }
 
-            if (lo == NULL) {   
-                Err.RET_FUNCION_EXT = CrearExt_Error__Heap__NULL;
-                lo_p->Siguiente = NULL;
-                return Err;
-            }
-
-            lo->OBJETO = Err.RET_Crear.OBJETO;
-            lo->TIPO = PARAMETROS->OBJETO_A_CREAR;
-            lo->Siguiente = NULL;
-            lo->ES_DEL_SISTEMA = es_sistema;
-
-            lo_p->Siguiente = (void*)lo;
+        if (*LISTA_DE_OBJETOS == NULL) {
+            LISTA_OBJ *lo = HeapAlloc(HeapProceso, 0, sizeof(LISTA_OBJ));
             
+            if (lo == NULL) {
+                Err.RET_FUNCION_EXT = CrearExt_Error__Heap__NULL;
+                goto salir;
+            }
+
+            lo->ES_DEL_SISTEMA = es_sistema;
+            lo->OBJETO = Err.RET_Crear.OBJETO;
+            lo->Siguiente = NULL;
+            lo->TIPO = PARAMETROS->OBJETO_A_CREAR;
+            
+            *LISTA_DE_OBJETOS = lo;
         } else {
-            lo_p->OBJETO = Err.RET_Crear.OBJETO;
-            lo_p->TIPO = PARAMETROS->OBJETO_A_CREAR;
-            lo_p->Siguiente = NULL;
-            lo_p->ES_DEL_SISTEMA = es_sistema;
+            LISTA_OBJ *lo_p = *LISTA_DE_OBJETOS;
+            while (lo_p->Siguiente != NULL) {
+                lo_p = (LISTA_OBJ*)lo_p->Siguiente;
+            }
+
+            LISTA_OBJ *lo = HeapAlloc(HeapProceso, 0, sizeof(LISTA_OBJ));
+
+            if (lo == NULL) {
+                Err.RET_FUNCION_EXT = CrearExt_Error__Heap__NULL;
+                goto salir;
+            }
+
+            lo->ES_DEL_SISTEMA = es_sistema;
+            lo->OBJETO = Err.RET_Crear.OBJETO;
+            lo->Siguiente = NULL;
+            lo->TIPO = PARAMETROS->OBJETO_A_CREAR;
+
+            lo_p->Siguiente = lo;
         }
         Err.RET_FUNCION_EXT = 0;
     } else {
         Err.RET_FUNCION_EXT = CrearExt_Error__Funcion_Crear_Error;
     }
 
+    salir:
     return Err;
 }
 
@@ -553,23 +559,25 @@ RETLeerLista LeerListaObjetos(
 
 
 U8 BorrarLista(
-    LISTA_OBJ *LISTA_DE_OBJETOS
+    LISTA_OBJ **LISTA_DE_OBJETOS
 ) {
-    if (LISTA_DE_OBJETOS == NULL) {
+    if (
+        LISTA_DE_OBJETOS == NULL ||
+        *LISTA_DE_OBJETOS == NULL
+    ) {
         return BorrarLista_Error__LISTA_DE_OBJETOS__NULL;
     }
 
-    HANDLE heapProceso = GetProcessHeap();
+    HANDLE HeapProceso = GetProcessHeap();
 
-    if (heapProceso == NULL) {
+    if (HeapProceso == NULL) {
         return BorrarLista_Error__Heap_Invalido;
     }
 
-    LISTA_OBJ *lo_p = LISTA_DE_OBJETOS;
-    LISTA_OBJ *Cabeza = LISTA_DE_OBJETOS;
+    LISTA_OBJ *lo_p = *LISTA_DE_OBJETOS;
 
     while (1) {
-        void* siguiente = lo_p->Siguiente;
+        void *siguiente = lo_p->Siguiente;
         
         /*- protege a manejadores cuyos objetos son 
         parte del sistema operativo -*/
@@ -584,9 +592,7 @@ U8 BorrarLista(
 
                     /*- ahora, modificamos la estructura para que tenga la ubicación de
                     la última estructura para no perderlo en el heap. -*/
-                    if (Cabeza != lo_p) {
-                        Cabeza->Siguiente = lo_p;
-                    }
+                    
                     return BorrarLista_Error__DeleteObject__Borrado_Interrumpido;
                 
                 } else {
@@ -597,27 +603,18 @@ U8 BorrarLista(
             
         }
 
-        if (lo_p != LISTA_DE_OBJETOS) {
-            if (HeapFree(heapProceso, 0, lo_p) == FALSE) {
-                Cabeza->Siguiente = lo_p;
-                return BorrarLista_Error__HeapFree__Borrado_Interrumpido;
-            }
-        } else {
-            lo_p->OBJETO = NULL;
-            lo_p->TIPO = 0;
-            lo_p->Siguiente = NULL;
-            lo_p->ES_DEL_SISTEMA = No;
+        if (HeapFree(HeapProceso, 0, lo_p) == FALSE) {
+            return BorrarLista_Error__HeapFree__Borrado_Interrumpido;
         }
+        
+        *LISTA_DE_OBJETOS = siguiente;
 
         if (siguiente == NULL) {break;}
 
         lo_p = siguiente;
     }
 
-    LISTA_DE_OBJETOS->OBJETO = NULL;
-    LISTA_DE_OBJETOS->Siguiente = NULL;
-    LISTA_DE_OBJETOS->TIPO = 0;
-    LISTA_DE_OBJETOS->ES_DEL_SISTEMA = No;
+    *LISTA_DE_OBJETOS = NULL;
 
     return 0;
 }
